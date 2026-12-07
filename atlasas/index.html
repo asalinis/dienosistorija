@@ -129,6 +129,27 @@ main{grid-area:main;position:relative;min-height:0}
 .tcard .meta{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .tsov h2{display:flex;align-items:center;gap:10px}.tsov h2 img{width:30px;height:22px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px var(--line)}.tsov h2 small{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
 .tsov .swatch{display:inline-block;width:10px;height:10px;border-radius:3px}
+.lsttools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.lsttools input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
+.lstjump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.lstsec{margin:0 0 28px;scroll-margin-top:12px}
+.lstsec h2{font-family:var(--f-display);font-weight:400;font-size:26px;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.lstsec h2 small{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.lstsec h2 img{width:30px;height:22px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+.lstsec h3.sov{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:18px 0 6px;display:flex;align-items:center;gap:8px}
+.lstsec h3.sov img{width:20px;height:15px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+.cdet{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 6px}
+.cdet>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 14px}
+.cdet>summary::-webkit-details-marker{display:none}
+.cdet>summary img{width:36px;height:27px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
+.cdet>summary b{font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.15;display:block}
+.cdet>summary span{font-size:13px;color:var(--muted)}
+.cdet>summary i{font-style:normal;color:var(--muted);transition:transform .15s}
+.cdet[open]>summary i{transform:rotate(90deg)}
+.cdet[open]{border-color:var(--ink)}
+.cbody{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.cbody .ctitle{display:none}
+.cbody .tomap{margin-top:14px}
 .tnote{font-size:13px;color:var(--muted);margin:8px 0 24px}
 
 .mtools{position:absolute;top:calc(10px + 0px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;pointer-events:none;z-index:3}
@@ -353,7 +374,7 @@ main{grid-area:main;position:relative;min-height:0}
   <nav class="tabs" role="tablist">
     <button role="tab" data-v="map" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Z"/><path d="M9 4v14M15 6v14"/></svg>Žemėlapis</button>
     <button role="tab" data-v="nature" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m2 20 7-12 4 6 3-4 6 10H2Z"/><circle cx="17" cy="5" r="2"/></svg>Gamta</button>
-    <button role="tab" data-v="terr" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="16" r="4"/><path d="M14 21V4M14 4h7l-1.5 3L21 10h-7"/></svg>Teritorijos</button>
+    <button role="tab" data-v="terr" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="16" r="4"/><path d="M14 21V4M14 4h7l-1.5 3L21 10h-7"/></svg>Šalys</button>
     <button role="tab" data-v="quiz" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Viktorina</button>
     
   </nav>
@@ -845,14 +866,29 @@ const TLEAD={GBR:'Užjūrio teritorijos – Britų imperijos likučiai su savo v
  CHN:'Buvusios Britanijos ir Portugalijos kolonijos, grąžintos Kinijai 1997 ir 1999 m.; turi savo valiutas ir teisę.'};
 let terrDone=false;
 function renderTerr(){if(terrDone)return;terrDone=true;
-  const card=t=>`<button class="ncard tcard" data-go="t:${t.id}"><span class="eyebrow">${flagImg(t,'')}${esc(t.st)}</span><b>${esc(t.n)}</b><span class="meta">${t.c&&t.c!=='—'&&t.c!==t.n?esc(t.c)+' · ':''}${t.p?fmtPop(t.p)+' gyv.':'be nuolatinių gyventojų'} · ${fmtArea(t.area)}</span><span>${esc(t.f[0])}</span></button>`;
-  const grl=byId.GRL;const grlCard=`<button class="ncard tcard" data-go="c:GRL"><span class="eyebrow">${flagImg(grl,'')}Autonominė Danijos Karalystės dalis</span><b>${esc(grl.n)}</b><span class="meta">${esc(grl.c)} · ${fmtPop(grl.p)} gyv. · ${fmtArea(grl.area)}</span><span>Didžiausia pasaulio sala. Savivaldą turi nuo 1979 m., o nuo 2009 m. – teisę paskelbti nepriklausomybę.</span></button>`;
-  const n=TR.length+1;
-  $('#terrwrap').innerHTML=`<div class="hero"><div class="eyebrow">Užjūrio teritorijos</div><h1>Valdos toli nuo namų</h1><p>Salos ir kraštai, kurie nėra savarankiškos valstybės, o priklauso kitai šaliai – kartais už tūkstančių kilometrų. Čia ${n} tokių vietų. Paspausk kortelę – žemėlapis parodys, kur ji yra.</p><div class="btnrow"><button class="btn" data-act="terrmap">Rodyti žemėlapyje</button></div></div>
-  ${TSOV.map(sv=>{const c=byId[sv];const list=TBY[sv];const k=list.length+(TEXTRA[sv]||[]).length;return `<section class="catsec tsov"><h2>${flagImg(c,'')}${esc(c.n)} <small>${k}</small></h2><p class="lead"><span class="swatch" style="background:var(--s-${sv.toLowerCase()})"></span> ${esc(TLEAD[sv]||'')}</p><div class="cards">${sv==='DNK'?grlCard:''}${list.map(card).join('')}</div></section>`}).join('')}
-  <p class="tnote">Į sąrašą neįtrauktos teritorinės pretenzijos Antarktidoje, nepripažintos valstybės ir integruotos salų regionų dalys (pvz., Havajai, Kanarai, Azorai).</p>`;
-  ACTS.terrmap=()=>{showView('map');clearSel();closeSheet();setTheme('terr');afterLayout(homeView)};
-  wireLinks($('#terrwrap'))}
+  const coll=(a,b)=>a.n.localeCompare(b.n,'lt');
+  const sumC=c=>`<summary>${flagImg(c,'')}<div><b>${esc(c.n)}</b><span>${c.c&&c.c!=='—'?esc(c.c)+' · ':''}${fmtPop(c.p)} gyv.</span></div><i>›</i></summary>`;
+  const sumT=t=>`<summary>${flagImg(t,'')}<div><b>${esc(t.n)}</b><span>${esc(t.st)}</span></div><i>›</i></summary>`;
+  const det=(key,sum,q)=>`<details class="cdet" data-k="${key}" data-q="${esc(q)}">${sum}<div class="cbody"></div></details>`;
+  const conts=CONTS.filter(([k,n])=>C.some(c=>c.cont===n));
+  const byCont=n=>C.filter(c=>c.cont===n).sort(coll);
+  $('#terrwrap').innerHTML=`<div class="hero"><div class="eyebrow">Šalys ir teritorijos</div><h1>Visos pasaulio šalys</h1><p>Valstybės pagal žemynus ir užjūrio teritorijos. Paspausk pavadinimą – atsivers vėliava, jos paaiškinimas, skaičiai ir įdomybės.</p></div>
+  <div class="lsttools"><input id="lstq" type="search" placeholder="Filtruoti pagal pavadinimą ar sostinę…" aria-label="Filtruoti"><button class="btn" data-act="lstopen">Išskleisti visas</button><button class="btn" data-act="lstclose">Suskleisti</button></div>
+  <div class="lstjump">${conts.map(([k,n])=>`<button class="chip" data-jump="lst-${k}">${n}</button>`).join('')}<button class="chip" data-jump="lst-terr">Užjūrio teritorijos</button></div>
+  ${conts.map(([k,n])=>{const l=byCont(n);return `<section class="lstsec" id="lst-${k}"><h2>${n} <small>${l.length}</small></h2>${l.map(c=>det('c:'+c.id,sumC(c),c.n+' '+(c.c||''))).join('')}</section>`}).join('')}
+  <section class="lstsec" id="lst-terr"><h2>Užjūrio teritorijos <small>${TR.length}</small></h2><p class="lead">Kraštai, kurie nėra savarankiškos valstybės, o priklauso kitai šaliai.</p>
+  ${TSOV.map(sv=>{const c=byId[sv];return `<h3 class="sov">${flagImg(c,'')}${esc(c.n)}</h3>${TLEAD[sv]?`<p class="lead">${esc(TLEAD[sv])}</p>`:''}${TBY[sv].slice().sort(coll).map(t=>det('t:'+t.id,sumT(t),t.n+' '+(t.c||''))).join('')}`}).join('')}
+  <p class="tnote">Į sąrašą neįtrauktos teritorinės pretenzijos Antarktidoje, nepripažintos valstybės ir integruotos salų regionų dalys (pvz., Havajai, Kanarai, Azorai).</p></section>`;
+  const W=$('#terrwrap');
+  const fill=d=>{const b=d.querySelector('.cbody');if(b.childElementCount)return;const k=d.dataset.k,id=k.slice(2);
+    b.innerHTML=(k[0]==='c'?countryHTML(byId[id]):terrHTML(tById[id]))+`<div class="btnrow tomap"><button class="btn" data-go="${k}">Rodyti žemėlapyje</button></div>`;wireLinks(b)};
+  W.querySelectorAll('details.cdet').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)fill(d)}));
+  W.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+  ACTS.lstopen=()=>W.querySelectorAll('details.cdet').forEach(d=>{if(!d.hidden){fill(d);d.open=true}});
+  ACTS.lstclose=()=>W.querySelectorAll('details.cdet').forEach(d=>d.open=false);
+  $('#lstq').oninput=e=>{const v=norm(e.target.value.trim());W.querySelectorAll('details.cdet').forEach(d=>d.hidden=!!v&&!norm(d.dataset.q).includes(v));
+    W.querySelectorAll('.lstsec').forEach(sec=>{const any=[...sec.querySelectorAll('details.cdet')].some(d=>!d.hidden);sec.hidden=!any})};
+  wireLinks(W)}
 
 /* ---------- nature view ---------- */
 let natDone=false;
