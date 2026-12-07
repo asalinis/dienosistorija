@@ -51,6 +51,9 @@ body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-siz
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .flag{font-family:var(--flag);font-style:normal;line-height:1}
+#mtools{z-index:4}
+.fimg{width:18px;height:13px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px var(--line);vertical-align:-2px;margin-right:7px;flex:none}
+.linkchips button,#res button{color:var(--ink)}
 
 #app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "main" "nav";overflow:hidden}
 .top{min-width:0}.top .sub{flex:1 1 0}
@@ -154,10 +157,10 @@ main{grid-area:main;position:relative;min-height:0}
 
 .mtools{position:absolute;top:calc(10px + 0px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;pointer-events:none;z-index:3}
 .mtools>*{pointer-events:auto}
-.search{flex:1;max-width:380px;position:relative}
+.search{flex:1;max-width:380px;position:relative;z-index:5}
 .search input{width:100%;box-sizing:border-box;height:42px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px 0 38px;font:inherit;box-shadow:var(--shadow)}
 .search svg{position:absolute;left:13px;top:12px;width:18px;height:18px;color:var(--muted);pointer-events:none}
-.results{position:absolute;top:48px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);max-height:50vh;overflow:auto;padding:4px}
+.results{position:absolute;z-index:10;top:48px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);max-height:50vh;overflow:auto;padding:4px}
 .results button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;background:none;border:0;padding:8px 10px;border-radius:8px}
 .results button:hover,.results button.on{background:var(--chip)}
 .results .k{margin-left:auto;font-size:12px;color:var(--muted)}
@@ -741,8 +744,8 @@ const ACTS={};
 function clearSel(){HL.cty={};HL.feat={};HL.reg=null;HL.ter={};HL.adm=null;gTer.selectAll('.sel').classed('sel',false);gDots.selectAll('.sel').classed('sel',false);gPts.selectAll('.sel').classed('sel',false);schedule()}
 function flagImg(c,cls){return c.c2?`<img class="${cls}" src="veliavos/${c.c2}.svg" alt="" loading="lazy" decoding="async">`:`<span class="flag ${cls}" aria-hidden="true">${c.flag||''}</span>`}
 function chipFor(f){return `<button data-go="${fkey(f)}"><span class="kdot" style="background:var(${KCOLOR[f.kind]})"></span>${esc(f.n)}</button>`}
-function chipT(t){return `<button data-go="t:${t.id}"><span class="flag">${t.flag||''}</span>${esc(t.n)}</button>`}
-function chipC(c){return `<button data-go="c:${c.id}"><span class="flag">${c.flag||''}</span>${esc(c.n)}</button>`}
+function chipT(t){return `<button data-go="t:${t.id}">${t.c2?`<img class="fimg" src="veliavos/${t.c2}.svg" alt="" loading="lazy">`:''}${esc(t.n)}</button>`}
+function chipC(c){return `<button data-go="c:${c.id}">${c.c2?`<img class="fimg" src="veliavos/${c.c2}.svg" alt="" loading="lazy">`:''}${esc(c.n)}</button>`}
 
 function countryHTML(c){
   const nat=countryFeatures(c);
@@ -839,7 +842,7 @@ const SIDX=[...C.map(c=>({t:'c',o:c,s:norm(c.n+' '+(c.c||'')),label:c.n,k:c.cont
 let resSel=0,resList=[];
 $('#q').addEventListener('input',()=>{const v=norm($('#q').value.trim());const R=$('#results');if(!v){R.hidden=true;return}
   resList=SIDX.filter(x=>x.s.includes(v)).sort((a,b)=>(norm(a.label)===v?0:a.s.startsWith(v)?1:2)-(norm(b.label)===v?0:b.s.startsWith(v)?1:2)||(a.t==='c'?0:1)-(b.t==='c'?0:1)).slice(0,8);resSel=0;
-  R.innerHTML=resList.length?resList.map((x,i)=>`<button data-i="${i}" class="${i===0?'on':''}">${x.t==='c'||x.t==='t'?`<span class="flag">${x.o.flag||''}</span>`:`<span class="kdot" style="background:var(${KCOLOR[x.o.kind]})"></span>`}<span>${esc(x.label)}</span><span class="k">${esc(x.k)}</span></button>`).join(''):'<div style="padding:10px;color:var(--muted)">Nieko nerasta</div>';
+  R.innerHTML=resList.length?resList.map((x,i)=>`<button data-i="${i}" class="${i===0?'on':''}">${x.t==='c'||x.t==='t'?`${x.o.c2?`<img class="fimg" src="veliavos/${x.o.c2}.svg" alt="" loading="lazy">`:''}`:`<span class="kdot" style="background:var(${KCOLOR[x.o.kind]})"></span>`}<span>${esc(x.label)}</span><span class="k">${esc(x.k)}</span></button>`).join(''):'<div style="padding:10px;color:var(--muted)">Nieko nerasta</div>';
   R.hidden=false;R.querySelectorAll('button').forEach(b=>b.onclick=()=>pickRes(+b.dataset.i))});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&resList.length){e.preventDefault();pickRes(resSel)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){resSel=(resSel+(e.key==='ArrowDown'?1:-1)+resList.length)%resList.length;$('#results').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===resSel))}else if(e.key==='Escape'){$('#results').hidden=true}});
 function pickRes(i){const x=resList[i];if(!x)return;$('#results').hidden=true;$('#q').value='';$('#q').blur();if(x.t==='c')selectCountry(x.o.id,true);else if(x.t==='t')selectTerr(x.o.id,true);else if(x.t==='a')selectAdm(x.o.id,true);else selectFeature(x.o,true)}
@@ -1003,7 +1006,7 @@ function renderQ(){const q=quiz.cur;const pct=quiz.i/quiz.n*100;
   <div class="qcard">${q.eyebrow?`<div class="eyebrow">${esc(q.eyebrow)}</div>`:''}
   ${q.flag&&!q.small?`<div class="qvisual">${q.c&&q.c.c2?`<img class="qflag" src="veliavos/${q.c.c2}.svg" alt="Vėliava">`:`<span class="flag">${q.flag}</span>`}</div>`:''}
   ${q.shape?`<div class="qvisual">${q.shape}</div>`:''}
-  <div class="qtext${q.long?' long':''}">${q.flag&&q.small?`<span class="flag" style="margin-right:8px">${q.flag}</span>`:''}${esc(q.text)}</div>
+  <div class="qtext${q.long?' long':''}">${q.flag&&q.small?(q.c&&q.c.c2?`<img class="fimg" style="width:28px;height:21px;margin-right:10px" src="veliavos/${q.c.c2}.svg" alt="">`:`<span class="flag" style="margin-right:8px">${q.flag}</span>`):''}${esc(q.text)}</div>
   ${q.ask?`<div class="qtext" style="font-size:22px;margin-top:-4px">${esc(q.ask)}</div>`:''}
   <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o.l)}</button>`).join('')}</div><div id="fb"></div></div>`;
   ACTS.qhome=()=>{quiz=null;renderQuizHome()};wireLinks($('#quizwrap'));
